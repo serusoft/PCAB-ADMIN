@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0">
+
+<title>PCAB Academy | Administration</title>
+
+<style>
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  background: #f3f6fa;
+  color: #172033;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+.login-screen {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: #07111f;
+  padding: 20px;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 430px;
+  background: white;
+  padding: 35px;
+  border-radius: 18px;
+}
+
+.login-card h1 {
+  margin-bottom: 8px;
+}
+
+.login-card p {
+  color: #718096;
+  margin-bottom: 25px;
+}
+
+.input {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #d7e0e9;
+  border-radius: 8px;
+  margin-bottom: 15px;
+}
+
+.btn {
+  border: none;
+  cursor: pointer;
+  padding: 12px 18px;
+  border-radius: 8px;
+  font-weight: bold;
+}
+
+.btn-primary {
+  background: #1687ff;
+  color: white;
+}
+
+.btn-danger {
+  background: #ff5663;
+  color: white;
+}
+
+.btn-green {
+  background: #16c784;
+  color: white;
+}
+
+.btn-gray {
+  background: #e8edf2;
+  color: #172033;
+}
+
+.admin {
+  display: none;
+}
+
+.topbar {
+  background: #07111f;
+  color: white;
+  padding: 17px 25px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.brand {
+  font-weight: 900;
+  font-size: 20px;
+}
+
+.brand span {
+  color: #20d9ff;
+}
+
+.container {
+  max-width: 1250px;
+  margin: auto;
+  padding: 30px 20px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 18px;
+  margin-bottom: 30px;
+}
+
+.stat {
+  background: white;
+  padding: 23px;
+  border-radius: 14px;
+  box-shadow: 0 5px 25px rgba(0,0,0,.05);
+}
+
+.stat strong {
+  display: block;
+  font-size: 30px;
+  color: #1687ff;
+}
+
+.stat small {
+  color: #738197;
+}
+
+.panel {
+  background: white;
+  border-radius: 15px;
+  padding: 25px;
+  margin-bottom: 30px;
+  box-shadow: 0 5px 25px rgba(0,0,0,.05);
+}
+
+.panel-header {
+  display: flex;
+  gap: 15px;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.search {
+  padding: 11px;
+  border: 1px solid #d9e1e9;
+  border-radius: 8px;
+  min-width: 280px;
+}
+
+.filters {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.student {
+  border: 1px solid #e2e8ef;
+  border-radius: 12px;
+  padding: 18px;
+  margin-bottom: 12px;
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr auto;
+  gap: 20px;
+  align-items: center;
+}
+
+.student-name {
+  font-weight: 800;
+}
+
+.meta {
+  color: #718096;
+  font-size: 13px;
+}
+
+.subjects {
+  margin-top: 6px;
+  font-size: 13px;
+  color: #1687ff;
+  font-weight: bold;
+}
+
+.status {
+  display: inline-block;
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.status-paid {
+  background: #dcf9ed;
+  color: #087a50;
+}
+
+.status-unpaid {
+  background: #fff1d5;
+  color: #946200;
+}
+
+.actions {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.review {
+  border: 1px solid #e2e8ef;
+  padding: 17px;
+  border-radius: 11px;
+  margin-bottom: 10px;
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.review-name {
+  font-weight: bold;
+}
+
+.review-text {
+  color: #66758a;
+  margin-top: 5px;
+}
+
+.empty {
+  padding: 30px;
+  text-align: center;
+  color: #758399;
+}
+
+.error {
+  background: #ffe7ea;
+  color: #a51e2b;
+  padding: 12px;
+  border-radius: 8px;
+  margin-bottom: 15px;
+  display: none;
+}
+
+@media(max-width:850px) {
+
+  .stats {
+    grid-template-columns: 1fr;
+  }
+
+  .student {
+    grid-template-columns: 1fr;
+  }
+
+  .search {
+    width: 100%;
+    min-width: 0;
+  }
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<!-- LOGIN -->
+
+<div id="loginScreen" class="login-screen">
+
+  <div class="login-card">
+
+    <h1>PCAB Academy</h1>
+
+    <p>
+      Administration Panel
+    </p>
+
+    <div id="loginError" class="error"></div>
+
+    <input
+      id="email"
+      class="input"
+      type="email"
+      placeholder="Administrator email">
+
+    <input
+      id="password"
+      class="input"
+      type="password"
+      placeholder="Password">
+
+    <button
+      id="loginButton"
+      class="btn btn-primary"
+      style="width:100%;">
+      Sign In
+    </button>
+
+  </div>
+
+</div>
+
+<!-- ADMIN -->
+
+<div id="adminPanel" class="admin">
+
+  <div class="topbar">
+
+    <div class="brand">
+      PCAB <span>ADMIN</span>
+    </div>
+
+    <button
+      id="logoutButton"
+      class="btn btn-gray">
+      Logout
+    </button>
+
+  </div>
+
+  <main class="container">
+
+    <!-- STATISTICS -->
+
+    <div class="stats">
+
+      <div class="stat">
+
+        <strong id="total">
+          0
+        </strong>
+
+        <small>
+          Total Registered
+        </small>
+
+      </div>
+
+      <div class="stat">
+
+        <strong id="paid">
+          0
+        </strong>
+
+        <small>
+          Paid / Confirmed
+        </small>
+
+      </div>
+
+      <div class="stat">
+
+        <strong id="unpaid">
+          0
+        </strong>
+
+        <small>
+          Payment Pending
+        </small>
+
+      </div>
+
+    </div>
+
+    <!-- STUDENTS -->
+
+    <div class="panel">
+
+      <div class="panel-header">
+
+        <div>
+          <h2>Registered Students</h2>
+          <p class="meta">
+            Manage registrations and payment confirmations.
+          </p>
+        </div>
+
+        <input
+          id="search"
+          class="search"
+          placeholder="Search student, school or ID">
+
+      </div>
+
+      <div class="filters">
+
+        <button
+          class="btn btn-gray"
+          data-filter="all">
+          All
+        </button>
+
+        <button
+          class="btn btn-green"
+          data-filter="paid">
+          Paid
+        </button>
+
+        <button
+          class="btn btn-gray"
+          data-filter="unpaid">
+          Unpaid
+        </button>
+
+      </div>
+
+      <br>
+
+      <div id="studentList"></div>
+
+    </div>
+
+    <!-- REVIEWS -->
+
+    <div class="panel">
+
+      <div class="panel-header">
+
+        <div>
+          <h2>Student Views</h2>
+          <p class="meta">
+            Reviews submitted on the public website.
+          </p>
+        </div>
+
+      </div>
+
+      <div id="reviewList"></div>
+
+    </div>
+
+  </main>
+
+</div>
+
+<script type="module">
+
+import {
+  initializeApp
+}
+from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
+
+import {
+  getFirestore,
+  collection,
+  getDocs,
+  doc,
+  updateDoc,
+  deleteDoc
+}
+from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
+
+import {
+  getAuth,
+  signInWithEmailAndPassword,
+  onAuthStateChanged,
+  signOut
+}
+from "https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js";
+
+
+const firebaseConfig = {
+
+  apiKey: "AIzaSyDeHZKyzStirFrLLRVuxLaNMZ9QeLjkfCc",
+
+  authDomain:
+    "pass-chem-and-bio.firebaseapp.com",
+
+  projectId:
+    "pass-chem-and-bio",
+
+  storageBucket:
+    "pass-chem-and-bio.firebasestorage.app",
+
+  messagingSenderId:
+    "690349910870",
+
+  appId:
+    "1:690349910870:web:705f4677d073270cf784f7",
+
+  measurementId:
+    "G-Y2V8C3QX64"
+};
+
+
+const app =
+  initializeApp(firebaseConfig);
+
+const db =
+  getFirestore(app);
+
+const auth =
+  getAuth(app);
+
+
+let students = [];
+
+let currentFilter = "all";
+
+
+/* LOGIN */
+
+document
+  .getElementById("loginButton")
+  .addEventListener("click", async () => {
+
+    const email =
+      document.getElementById("email").value.trim();
+
+    const password =
+      document.getElementById("password").value;
+
+    const error =
+      document.getElementById("loginError");
+
+    error.style.display = "none";
+
+    try {
+
+      await signInWithEmailAndPassword(
+        auth,
+        email,
+        password
+      );
+
+    } catch (err) {
+
+      console.error(err);
+
+      error.textContent =
+        "Incorrect administrator login.";
+
+      error.style.display = "block";
+    }
+
+  });
+
+
+/* AUTH STATE */
+
+onAuthStateChanged(auth, user => {
+
+  if (user) {
+
+    document
+      .getElementById("loginScreen")
+      .style.display = "none";
+
+    document
+      .getElementById("adminPanel")
+      .style.display = "block";
+
+    loadStudents();
+    loadReviews();
+
+  } else {
+
+    document
+      .getElementById("loginScreen")
+      .style.display = "grid";
+
+    document
+      .getElementById("adminPanel")
+      .style.display = "none";
+  }
+
+});
+
+
+/* LOGOUT */
+
+document
+  .getElementById("logoutButton")
+  .addEventListener("click", () => {
+
+    signOut(auth);
+
+  });
+
+
+/* LOAD STUDENTS */
+
+async function loadStudents() {
+
+  const snapshot =
+    await getDocs(collection(db, "students"));
+
+  students = [];
+
+  snapshot.forEach(item => {
+
+    students.push({
+      id: item.id,
+      ...item.data()
+    });
+
+  });
+
+  updateStats();
+
+  renderStudents();
+
+}
+
+
+/* STATISTICS */
+
+function updateStats() {
+
+  const paid =
+    students.filter(student => student.paid === true).length;
+
+  const unpaid =
+    students.length - paid;
+
+  document.getElementById("total")
+    .textContent = students.length;
+
+  document.getElementById("paid")
+    .textContent = paid;
+
+  document.getElementById("unpaid")
+    .textContent = unpaid;
+
+}
+
+
+/* SEARCH */
+
+document
+  .getElementById("search")
+  .addEventListener("input", renderStudents);
+
+
+/* FILTERS */
+
+document
+  .querySelectorAll("[data-filter]")
+  .forEach(button => {
+
+    button.addEventListener("click", () => {
+
+      currentFilter =
+        button.dataset.filter;
+
+      renderStudents();
+
+    });
+
+  });
+
+
+/* RENDER */
+
+function renderStudents() {
+
+  const list =
+    document.getElementById("studentList");
+
+  const search =
+    document
+      .getElementById("search")
+      .value
+      .toLowerCase();
+
+  let filtered =
+    students.filter(student => {
+
+      const matchesSearch =
+        (student.name || "")
+          .toLowerCase()
+          .includes(search)
+
+        ||
+
+        (student.school || "")
+          .toLowerCase()
+          .includes(search)
+
+        ||
+
+        (student.registrationId || "")
+          .toLowerCase()
+          .includes(search);
+
+      if (!matchesSearch) return false;
+
+      if (
+        currentFilter === "paid"
+        && student.paid !== true
+      ) return false;
+
+      if (
+        currentFilter === "unpaid"
+        && student.paid === true
+      ) return false;
+
+      return true;
+
+    });
+
+
+  if (filtered.length === 0) {
+
+    list.innerHTML =
+      `<div class="empty">No students found.</div>`;
+
+    return;
+  }
+
+
+  list.innerHTML = "";
+
+
+  filtered.forEach(student => {
+
+    const div =
+      document.createElement("div");
+
+    div.className = "student";
+
+
+    const status =
+      student.paid === true
+
+      ?
+
+      `<span class="status status-paid">
+         PAID
+       </span>`
+
+      :
+
+      `<span class="status status-unpaid">
+         NOT PAID
+       </span>`;
+
+
+    div.innerHTML = `
+
+      <div>
+
+        <div class="student-name">
+          ${escapeHTML(student.name)}
+        </div>
+
+        <div class="meta">
+          ${escapeHTML(student.school)}
+        </div>
+
+        <div class="subjects">
+          ${escapeHTML(
+            (student.subjects || []).join(", ")
+          )}
+        </div>
+
+      </div>
+
+      <div>
+
+        <div class="meta">
+          Registration ID
+        </div>
+
+        <strong>
+          ${escapeHTML(student.registrationId)}
+        </strong>
+
+      </div>
+
+      <div>
+
+        ${status}
+
+      </div>
+
+      <div class="actions">
+
+        <button
+          class="btn ${
+            student.paid
+              ? "btn-gray"
+              : "btn-green"
+          }"
+          data-action="payment"
+          data-id="${student.id}">
+
+          ${
+            student.paid
+              ? "Undo Paid"
+              : "Mark Paid"
+          }
+
+        </button>
+
+      </div>
+
+    `;
+
+
+    list.appendChild(div);
+
+  });
+
+}
+
+
+/* MARK PAYMENT */
+
+document
+  .getElementById("studentList")
+  .addEventListener("click", async event => {
+
+    const button =
+      event.target.closest(
+        '[data-action="payment"]'
+      );
+
+    if (!button) return;
+
+    const id =
+      button.dataset.id;
+
+    const student =
+      students.find(
+        item => item.id === id
+      );
+
+    if (!student) return;
+
+
+    try {
+
+      await updateDoc(
+        doc(db, "students", id),
+        {
+          paid: !student.paid
+        }
+      );
+
+      await loadStudents();
+
+    } catch (error) {
+
+      console.error(error);
+
+      alert(
+        "Unable to update payment."
+      );
+    }
+
+  });
+
+
+/* LOAD REVIEWS */
+
+async function loadReviews() {
+
+  const snapshot =
+    await getDocs(
+      collection(db, "reviews")
+    );
+
+  const list =
+    document.getElementById("reviewList");
+
+  list.innerHTML = "";
+
+
+  if (snapshot.empty) {
+
+    list.innerHTML =
+      `<div class="empty">
+         No student views yet.
+       </div>`;
+
+    return;
+  }
+
+
+  snapshot.forEach(item => {
+
+    const review =
+      item.data();
+
+    const div =
+      document.createElement("div");
+
+    div.className = "review";
+
+    div.innerHTML = `
+
+      <div>
+
+        <div class="review-name">
+          ${escapeHTML(review.name)}
+        </div>
+
+        <div class="review-text">
+          ${escapeHTML(review.text)}
+        </div>
+
+      </div>
+
+      <button
+        class="btn btn-danger"
+        data-review="${item.id}">
+        Delete
+      </button>
+
+    `;
+
+    list.appendChild(div);
+
+  });
+
+}
+
+
+/* DELETE REVIEW */
+
+document
+  .getElementById("reviewList")
+  .addEventListener("click", async event => {
+
+    const button =
+      event.target.closest(
+        "[data-review]"
+      );
+
+    if (!button) return;
+
+    const id =
+      button.dataset.review;
+
+    if (
+      !confirm(
+        "Delete this student view?"
+      )
+    ) return;
+
+    try {
+
+      await deleteDoc(
+        doc(db, "reviews", id)
+      );
+
+      loadReviews();
+
+    } catch (error) {
+
+      console.error(error);
+
+      alert(
+        "Unable to delete review."
+      );
+    }
+
+  });
+
+
+function escapeHTML(value) {
+
+  const div =
+    document.createElement("div");
+
+  div.textContent =
+    value || "";
+
+  return div.innerHTML;
+
+}
+
+</script>
+
+</body>
+</html>
